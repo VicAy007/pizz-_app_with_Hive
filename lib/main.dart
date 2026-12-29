@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pizza_resto_v2/data/recipe_Box.dart';
 import 'package:pizza_resto_v2/route_generator.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await RecipeBox.init();
   runApp(const MyApp());
 }
 

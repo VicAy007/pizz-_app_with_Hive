@@ -38,10 +38,10 @@ dependencies:
   flutter_launcher_icons: ^0.14.4
   transparent_image: ^2.0.1
   provider: ^6.1.6
-  sqflite: ^2.4.8
-  path: ^1.9.1
-  sqflite_common_ffi: ^2.4.8
+  hive_flutter: ^1.1.0
+  hive: ^2.2.3
   path_provider: ^2.1.7
+  
   
 
 
@@ -61,16 +61,10 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  hive_generator: ^2.0.1
   build_runner: ^2.4.13
 
-
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
-flutter:
-
+fluttter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

@@ -12,7 +12,7 @@ class FavoriteIconWidget extends StatefulWidget {
 class _FavoriteIconWidgetState extends State<FavoriteIconWidget> {
   bool _isFavorited = true;
 
-  void _toggleFavorite(FavoritechangeNotifier notifier) {
+  void _toggleFavorite(FavoriteChangeNotifier notifier) {
     setState(() {
       if (_isFavorited) {
         _isFavorited = false;
@@ -26,7 +26,7 @@ class _FavoriteIconWidgetState extends State<FavoriteIconWidget> {
 
   @override
   Widget build(BuildContext context) {
-    FavoritechangeNotifier notifier = Provider.of<FavoritechangeNotifier>(
+    FavoriteChangeNotifier notifier = Provider.of<FavoriteChangeNotifier>(
       context,
     );
     _isFavorited = notifier.isFavorited;
@@ -48,7 +48,7 @@ class FavoriteTextWidget extends StatefulWidget {
 class _FavoriteTextWidgetState extends State<FavoriteTextWidget> {
   @override
   Widget build(BuildContext context) {
-    return Consumer<FavoritechangeNotifier>(
+    return Consumer<FavoriteChangeNotifier>(
       builder: (context, notifier, _) =>
           Text(notifier.favoriteCount.toString()),
     );

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:pizza_resto_v2/data/recipe_data_base.dart';
-import 'package:pizza_resto_v2/models/recipe.dart';
+import 'package:pizza_resto_v2/data/recipe_box.dart';
 import 'package:pizza_resto_v2/widgets/recipe_item_widget.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class RecipeListScreen extends StatefulWidget {
   const RecipeListScreen({super.key});
@@ -31,26 +31,15 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
         title: Text('Mes recettes'),
         animateColor: true,
       ),
-      body: FutureBuilder<List<Recipe>>(
-        future: RecipeDataBase.instance.recipes(),
-        builder: (BuildContext context, AsyncSnapshot<List<Recipe>> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            return Center(child: Text('Erreur : ${snapshot.error}'));
-          }
-
-          final List<Recipe>? recipes = snapshot.data;
-          if (recipes == null || recipes.isEmpty) {
-            return const Center(child: Text('No data'));
-          }
+      body: ValueListenableBuilder(
+        valueListenable: RecipeBox.box!.listenable(),
+        builder: (context, Box items, _) {
+          List<String> keys = items.keys.cast<String>().toList();
 
           return ListView.builder(
-            itemCount: recipes.length,
+            itemCount: keys.length,
             itemBuilder: (context, index) {
-              final recipe = recipes[index];
+              final recipe = items.get(keys[index]);
               return Dismissible(
                 key: ValueKey(recipe.title),
                 direction: DismissDirection.horizontal,
@@ -62,7 +51,7 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
                 ),
                 onDismissed: (direction) async {
                   setState(() {
-                    RecipeDataBase.instance.deleteRecipe(recipe.title);
+                    RecipeBox.box!.delete(recipe.key());
                   });
 
                   if (!context.mounted) return;

@@ -1,81 +1,32 @@
-import 'package:path/path.dart';
+import 'package:hive/hive.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
-import 'package:sqflite/sqflite.dart';
 
-class RecipeDataBase {
-  RecipeDataBase._();
+class RecipeBox {
+  RecipeBox._();
 
-  static final RecipeDataBase instance = RecipeDataBase._();
-  static Database? _database;
-  Future<Database> get database async {
-    final Database? existingDb = _database;
-    if (existingDb != null) return existingDb;
+  static final RecipeBox instance = RecipeBox._();
+  static Box<Recipe>? box;
 
-    final Database createdDb = await _initDB();
-    _database = createdDb;
-    return createdDb;
-  }
+  static Future<void> init() async {
+    final dir = await getApplicationDocumentsDirectory();
+    Hive.init(dir.path);
 
-  Future<Database> _initDB() async {
-    final String dbPath = join(await getDatabasesPath(), 'recipe_database.db');
-    return openDatabase(
-      dbPath,
-      version: 1,
-      onCreate: (Database db, int version) async {
-        await db.execute(
-          'CREATE TABLE recipe('
-          'title TEXT PRIMARY KEY, '
-          'user TEXT, '
-          'imageUrl TEXT, '
-          'description TEXT, '
-          'isFavorite INTEGER, '
-          'favoriteCount INTEGER'
-          ')',
-        );
-      },
-    );
-  }
-
-  Future<void> insertRecipe(Recipe recipe) async {
-    final Database db = await database;
-
-    await db.insert(
-      'recipe',
-      recipe.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
-
-  Future<void> updateRecipe(Recipe recipe) async {
-    final Database db = await database;
-    await db.update(
-      'recipe',
-      recipe.toMap(),
-      where: 'title= ?',
-      whereArgs: [recipe.title],
-    );
-  }
-
-  Future<void> deleteRecipe(String title) async {
-    final Database db = await database;
-    db.delete('recipe', where: "title = ?", whereArgs: [title]);
-  }
-
-  Future<List<Recipe>> recipes() async {
-    final Database db = await database;
-    final List<Map<String, dynamic>> maps = await db.query('recipe');
-    List<Recipe> recipes = List.generate(maps.length, (i) {
-      return Recipe.fromMap(maps[i]);
-    });
-    if (recipes.isEmpty) {
-      for (Recipe recipe in defaultRecipes) {
-        insertRecipe(recipe);
-      }
-
-      recipes = defaultRecipes;
+    const int recipeTypeId = 0; // à aligner avec @HiveType(typeId: ...)
+    if (!Hive.isAdapterRegistered(recipeTypeId)) {
+      Hive.registerAdapter(RecipeAdapter());
     }
 
-    return recipes;
+    final Box<Recipe> openedBox = await Hive.openBox<Recipe>('recipeBox');
+    box = openedBox;
+
+    if (openedBox.isEmpty) {
+      final List<Recipe> recipes = instance.defaultRecipes;
+      final Map<String, Recipe> entries = <String, Recipe>{
+        for (final Recipe recipe in recipes) recipe.title: recipe,
+      };
+      await openedBox.putAll(entries);
+    }
   }
 
   final List<Recipe> defaultRecipes = [
@@ -87,7 +38,6 @@ class RecipeDataBase {
       true,
       66,
     ),
-
     Recipe(
       'Pizza moyenne',
       'Par Chef. Robberts',
@@ -112,7 +62,6 @@ class RecipeDataBase {
       true,
       50,
     ),
-
     Recipe(
       'Crêpe au chocolat',
       'Par Chef Cyril Hanouna',

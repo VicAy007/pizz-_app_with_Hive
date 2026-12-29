@@ -1,11 +1,12 @@
 import 'package:flutter/widgets.dart';
-import 'package:pizza_resto_v2/data/recipe_data_base.dart';
+import 'package:hive/hive.dart';
+import 'package:pizza_resto_v2/data/recipe_box.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
 
-class FavoritechangeNotifier with ChangeNotifier {
+class FavoriteChangeNotifier with ChangeNotifier {
   Recipe recipe;
 
-  FavoritechangeNotifier(this.recipe);
+  FavoriteChangeNotifier(this.recipe);
 
   bool get isFavorited => recipe.isFavorite;
 
@@ -13,7 +14,12 @@ class FavoritechangeNotifier with ChangeNotifier {
 
   set isFavorited(bool isFavorited) {
     recipe.isFavorite = isFavorited;
-    RecipeDataBase.instance.updateRecipe(recipe);
+
+    final Box<Recipe>? box = RecipeBox.box;
+    if (box != null) {
+      box.put(recipe.title, recipe);
+    }
+
     notifyListeners();
   }
 }
