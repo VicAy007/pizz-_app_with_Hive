@@ -1,31 +1,29 @@
-import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
+import 'package:hive/hive.dart';
 
 class RecipeBox {
   RecipeBox._();
 
   static final RecipeBox instance = RecipeBox._();
   static Box<Recipe>? box;
+  static Object? lastError;
 
   static Future<void> init() async {
-    final dir = await getApplicationDocumentsDirectory();
-    Hive.init(dir.path);
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      Hive.init(dir.path);
 
-    const int recipeTypeId = 0; // à aligner avec @HiveType(typeId: ...)
-    if (!Hive.isAdapterRegistered(recipeTypeId)) {
-      Hive.registerAdapter(RecipeAdapter());
-    }
+      const int recipeTypeId = 0;
+      if (!Hive.isAdapterRegistered(recipeTypeId)) {
+        Hive.registerAdapter(RecipeAdapter());
+      }
 
-    final Box<Recipe> openedBox = await Hive.openBox<Recipe>('recipeBox');
-    box = openedBox;
-
-    if (openedBox.isEmpty) {
-      final List<Recipe> recipes = instance.defaultRecipes;
-      final Map<String, Recipe> entries = <String, Recipe>{
-        for (final Recipe recipe in recipes) recipe.title: recipe,
-      };
-      await openedBox.putAll(entries);
+      box = await Hive.openBox<Recipe>('recipeBox');
+      lastError = null;
+    } catch (e) {
+      lastError = e;
+      rethrow;
     }
   }
 

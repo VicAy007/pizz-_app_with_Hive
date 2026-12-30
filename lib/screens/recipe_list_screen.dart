@@ -1,7 +1,8 @@
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pizza_resto_v2/data/recipe_box.dart';
+import 'package:pizza_resto_v2/models/recipe.dart';
 import 'package:pizza_resto_v2/widgets/recipe_item_widget.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 
 class RecipeListScreen extends StatefulWidget {
   const RecipeListScreen({super.key});
@@ -11,62 +12,75 @@ class RecipeListScreen extends StatefulWidget {
 }
 
 class _RecipeListScreenState extends State<RecipeListScreen> {
+  Widget _buildDismissBackground({required Alignment alignment}) {
+    return Container(
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: Colors.red.shade600,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Icon(Icons.delete, color: Colors.white, size: 28),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    Widget buildDismissBackground({required Alignment alignment}) {
-      return Container(
-        alignment: alignment,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: Colors.red.shade600,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: const Icon(Icons.delete, color: Colors.white, size: 28),
-      );
-    }
+    final Box<Recipe>? box = RecipeBox.box;
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text('Mes recettes'),
+        title: const Text('Mes recettes'),
         animateColor: true,
       ),
-      body: ValueListenableBuilder(
-        valueListenable: RecipeBox.box!.listenable(),
-        builder: (context, Box items, _) {
-          List<String> keys = items.keys.cast<String>().toList();
+      body: box == null
+          ? const Center(child: CircularProgressIndicator())
+          : ValueListenableBuilder<Box<Recipe>>(
+              valueListenable: box.listenable(),
+              builder: (context, Box<Recipe> items, _) {
+                final List<String> keys = items.keys.cast<String>().toList();
 
-          return ListView.builder(
-            itemCount: keys.length,
-            itemBuilder: (context, index) {
-              final recipe = items.get(keys[index]);
-              return Dismissible(
-                key: ValueKey(recipe.title),
-                direction: DismissDirection.horizontal,
-                background: buildDismissBackground(
-                  alignment: Alignment.centerLeft,
-                ),
-                secondaryBackground: buildDismissBackground(
-                  alignment: Alignment.centerRight,
-                ),
-                onDismissed: (direction) async {
-                  setState(() {
-                    RecipeBox.box!.delete(recipe.key());
-                  });
+                if (keys.isEmpty) {
+                  return const Center(child: Text('Aucune recette'));
+                }
 
-                  if (!context.mounted) return;
-                  final messenger = ScaffoldMessenger.of(context);
-                  messenger.clearSnackBars();
-                  messenger.showSnackBar(
-                    SnackBar(content: Text('${recipe.title} supprimé(e)')),
-                  );
-                },
-                child: RecipeItemWidget(recipe: recipe),
-              );
-            },
-          );
-        },
-      ),
+                return ListView.builder(
+                  itemCount: keys.length,
+                  itemBuilder: (context, index) {
+                    final String key = keys[index];
+                    final Recipe? recipe = items.get(key);
+                    if (recipe == null) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return Dismissible(
+                      key: ValueKey(key),
+                      direction: DismissDirection.horizontal,
+                      background: _buildDismissBackground(
+                        alignment: Alignment.centerLeft,
+                      ),
+                      secondaryBackground: _buildDismissBackground(
+                        alignment: Alignment.centerRight,
+                      ),
+                      onDismissed: (direction) async {
+                        await items.delete(key);
+
+                        if (!context.mounted) return;
+                        final messenger = ScaffoldMessenger.of(context);
+                        messenger.clearSnackBars();
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text('${recipe.title} supprimé(e)'),
+                          ),
+                        );
+                      },
+                      child: RecipeItemWidget(recipe: recipe),
+                    );
+                  },
+                );
+              },
+            ),
     );
   }
 }
