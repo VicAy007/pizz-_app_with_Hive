@@ -8,8 +8,12 @@ class RecipeFormScreen extends StatefulWidget {
 }
 
 class _RecipeFormScreenState extends State<RecipeFormScreen> {
+  final titleController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final userController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Container();
   }
 }
