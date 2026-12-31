@@ -1,4 +1,3 @@
-
 import 'package:path_provider/path_provider.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
 import 'package:hive/hive.dart';
@@ -7,7 +6,7 @@ class RecipeBox {
   RecipeBox._();
 
   static final RecipeBox instance = RecipeBox._();
-  static Box<Recipe>? box;
+  static late Box<Recipe> box;
   static Object? lastError;
 
   static Future<void> init() async {
@@ -95,8 +94,6 @@ class RecipeBox {
   // Réinitialisation automatique des recettes par défaut.
   Future<void> seedDefaultRecipes() async {
     final currentBox = box;
-
-    if (currentBox == null) return;
 
     if (currentBox.isEmpty) {
       for (final recipe in defaultRecipes) {

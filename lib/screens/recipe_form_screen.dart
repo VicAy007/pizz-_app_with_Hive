@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:pizza_resto_v2/data/recipe_box.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
 
 class RecipeFormScreen extends StatefulWidget {
@@ -115,8 +116,9 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
             SizedBox(height: 8.0),
             Center(
               child: ElevatedButton(
-                onPressed: () {
-                  if (formKey.currentState!.validate()) {
+                onPressed: () async {
+                  final isValid = formKey.currentState?.validate() ?? false;
+                  if (isValid) {
                     Recipe recipe = Recipe(
                       titleController.value.text,
                       userController.value.text,
@@ -125,6 +127,10 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                       false,
                       Random().nextInt(100),
                     );
+                    await RecipeBox.box.put(recipe.key(), recipe);
+
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
                   }
                 },
                 child: Text('Save'),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pizza_resto_v2/screens/recipe_form_screen.dart';
 import 'package:pizza_resto_v2/screens/recipe_list_screen.dart';
 import 'package:pizza_resto_v2/screens/recipe_screen.dart';
 import 'package:pizza_resto_v2/models/recipe.dart';
@@ -7,7 +8,7 @@ class RouteGenerator {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case '/':
-        return MaterialPageRoute(builder: (context) => RecipeListScreen());
+        return MaterialPageRoute(builder: (context) => RecipeFormScreen());
       case '/recipe':
         return PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
@@ -17,7 +18,8 @@ class RouteGenerator {
             return FadeTransition(opacity: animation, child: child);
           },
         );
-
+      case '/newRecipe':
+        return MaterialPageRoute(builder: (context) => RecipeFormScreen());
       default:
         return MaterialPageRoute(
           builder: ((context) => Scaffold(

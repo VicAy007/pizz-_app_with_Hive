@@ -26,7 +26,7 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Box<Recipe>? box = RecipeBox.box;
+    final Box<Recipe> box = RecipeBox.box;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,53 +34,55 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
         title: const Text('Mes recettes'),
         animateColor: true,
       ),
-      body: box == null
-          ? const Center(child: CircularProgressIndicator())
-          : ValueListenableBuilder<Box<Recipe>>(
-              valueListenable: box.listenable(),
-              builder: (context, Box<Recipe> items, _) {
-                final List<String> keys = items.keys.cast<String>().toList();
+      body: ValueListenableBuilder<Box<Recipe>>(
+        valueListenable: box.listenable(),
+        builder: (context, Box<Recipe> items, _) {
+          final List<String> keys = items.keys.cast<String>().toList();
 
-                if (keys.isEmpty) {
-                  return const Center(child: Text('Aucune recette'));
-                }
+          if (keys.isEmpty) {
+            return const Center(child: Text('Aucune recette'));
+          }
 
-                return ListView.builder(
-                  itemCount: keys.length,
-                  itemBuilder: (context, index) {
-                    final String key = keys[index];
-                    final Recipe? recipe = items.get(key);
-                    if (recipe == null) {
-                      return const SizedBox.shrink();
-                    }
+          return ListView.builder(
+            itemCount: keys.length,
+            itemBuilder: (context, index) {
+              final String key = keys[index];
+              final Recipe? recipe = items.get(key);
+              if (recipe == null) {
+                return const SizedBox.shrink();
+              }
 
-                    return Dismissible(
-                      key: ValueKey(key),
-                      direction: DismissDirection.horizontal,
-                      background: _buildDismissBackground(
-                        alignment: Alignment.centerLeft,
-                      ),
-                      secondaryBackground: _buildDismissBackground(
-                        alignment: Alignment.centerRight,
-                      ),
-                      onDismissed: (direction) async {
-                        await items.delete(key);
+              return Dismissible(
+                key: ValueKey(key),
+                direction: DismissDirection.horizontal,
+                background: _buildDismissBackground(
+                  alignment: Alignment.centerLeft,
+                ),
+                secondaryBackground: _buildDismissBackground(
+                  alignment: Alignment.centerRight,
+                ),
+                onDismissed: (direction) async {
+                  await items.delete(key);
 
-                        if (!context.mounted) return;
-                        final messenger = ScaffoldMessenger.of(context);
-                        messenger.clearSnackBars();
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text('${recipe.title} supprimé(e)'),
-                          ),
-                        );
-                      },
-                      child: RecipeItemWidget(recipe: recipe),
-                    );
-                  },
-                );
-              },
-            ),
+                  if (!context.mounted) return;
+                  final messenger = ScaffoldMessenger.of(context);
+                  messenger.clearSnackBars();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('${recipe.title} supprimé(e)')),
+                  );
+                },
+                child: RecipeItemWidget(recipe: recipe),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.pushNamed(context, '/newRecipe');
+        },
+        child: Icon(Icons.add),
+      ),
     );
   }
 }
