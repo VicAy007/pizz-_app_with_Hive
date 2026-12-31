@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-final ThemeData appThem = ThemeData(
+final ThemeData appTheme = ThemeData(
   useMaterial3: true,
   colorScheme: colorScheme,
   appBarTheme: const AppBarTheme(
