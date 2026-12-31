@@ -97,7 +97,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                 bottom: 8.0,
               ),
               child: TextFormField(
-                controller: descriptionController,
+                controller: userController,
                 decoration: InputDecoration(
                   labelText: 'Nom d\'utilisateur',
                   border: OutlineInputBorder(

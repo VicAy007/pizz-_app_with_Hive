@@ -8,7 +8,7 @@ class RouteGenerator {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case '/':
-        return MaterialPageRoute(builder: (context) => RecipeFormScreen());
+        return MaterialPageRoute(builder: (context) => RecipeListScreen());
       case '/recipe':
         return PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
