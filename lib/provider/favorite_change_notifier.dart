@@ -15,10 +15,9 @@ class FavoriteChangeNotifier with ChangeNotifier {
   set isFavorited(bool isFavorited) {
     recipe.isFavorite = isFavorited;
 
-    final Box<Recipe>? box = RecipeBox.box;
-    if (box != null) {
-      box.put(recipe.title, recipe);
-    }
+    final Box<Recipe> box = RecipeBox.box;
+ 
+    box.put(recipe.title, recipe);
 
     notifyListeners();
   }

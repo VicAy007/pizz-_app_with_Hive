@@ -1,3 +1,4 @@
+
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pizza_resto_v2/data/recipe_box.dart';
@@ -31,13 +32,16 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: const Text('Mes recettes'),
-        animateColor: true,
+        title: const Text(
+          'Mes recettes',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: ValueListenableBuilder<Box<Recipe>>(
         valueListenable: box.listenable(),
         builder: (context, Box<Recipe> items, _) {
-          final List<String> keys = items.keys.cast<String>().toList();
+          final keys = items.keys.toList();
+          
 
           if (keys.isEmpty) {
             return const Center(child: Text('Aucune recette'));
@@ -46,8 +50,9 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
           return ListView.builder(
             itemCount: keys.length,
             itemBuilder: (context, index) {
-              final String key = keys[index];
+              final key = keys[index];
               final Recipe? recipe = items.get(key);
+
               if (recipe == null) {
                 return const SizedBox.shrink();
               }
@@ -65,13 +70,19 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
                   await items.delete(key);
 
                   if (!context.mounted) return;
+
                   final messenger = ScaffoldMessenger.of(context);
                   messenger.clearSnackBars();
                   messenger.showSnackBar(
-                    SnackBar(content: Text('${recipe.title} supprimé(e)')),
+                    SnackBar(
+                      content: Text('${recipe.title} supprimé(e)'),
+                    ),
                   );
                 },
-                child: RecipeItemWidget(recipe: recipe),
+                child: RecipeItemWidget(
+                  recipe: recipe,
+                  recipeKey: key,
+                ),
               );
             },
           );
@@ -81,7 +92,7 @@ class _RecipeListScreenState extends State<RecipeListScreen> {
         onPressed: () {
           Navigator.pushNamed(context, '/newRecipe');
         },
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
       ),
     );
   }

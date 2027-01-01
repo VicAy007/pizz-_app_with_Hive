@@ -119,15 +119,15 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                 onPressed: () async {
                   final isValid = formKey.currentState?.validate() ?? false;
                   if (isValid) {
-                    Recipe recipe = Recipe(
-                      titleController.value.text,
-                      userController.value.text,
+                    final recipe = Recipe(
+                      titleController.value.text.trim(),
+                      userController.value.text.trim(),
                       imageUrl,
-                      descriptionController.value.text,
+                      descriptionController.value.text.trim(),
                       false,
                       Random().nextInt(100),
                     );
-                    await RecipeBox.box.put(recipe.key(), recipe);
+                   await RecipeBox.box.add(recipe);
 
                     if (!context.mounted) return;
                     Navigator.pop(context);

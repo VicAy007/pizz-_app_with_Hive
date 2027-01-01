@@ -6,7 +6,8 @@ import 'package:provider/provider.dart';
 
 class RecipeScreen extends StatelessWidget {
   final Recipe recipe;
-  const RecipeScreen({super.key, required this.recipe});
+  final String heroTag;
+  const RecipeScreen({super.key, required this.recipe, required this.heroTag});
   @override
   Widget build(BuildContext context) {
     Widget buttonSection = Container(
@@ -59,14 +60,14 @@ class RecipeScreen extends StatelessWidget {
           backgroundColor: Colors.orange,
           centerTitle: true,
           title: Text(
-            'Mes recettes',
-            style: TextStyle(fontWeight: FontWeight.w500),
+            'Ma recette',
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
         body: ListView(
           children: [
             Hero(
-              tag: "imageRecipe ${recipe.title}",
+              tag: heroTag,
               child: Image.asset(
                 recipe.imageUrl,
                 width: 600,

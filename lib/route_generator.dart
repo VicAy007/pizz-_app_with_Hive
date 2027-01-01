@@ -10,9 +10,12 @@ class RouteGenerator {
       case '/':
         return MaterialPageRoute(builder: (context) => RecipeListScreen());
       case '/recipe':
+        final args = settings.arguments as Map<String, dynamic>;
         return PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) =>
-              RecipeScreen(recipe: settings.arguments as Recipe),
+          pageBuilder: (context, animation, secondaryAnimation) => RecipeScreen(
+            recipe: args['recipe'] as Recipe,
+            heroTag: args['heroTag'] as String,
+          ),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             animation = CurvedAnimation(curve: Curves.ease, parent: animation);
             return FadeTransition(opacity: animation, child: child);

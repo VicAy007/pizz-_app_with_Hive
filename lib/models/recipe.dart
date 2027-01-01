@@ -26,5 +26,4 @@ class Recipe {
     this.favoriteCount,
   );
 
-  String key() => title.hashCode.toString();
 }

@@ -3,13 +3,22 @@ import 'package:pizza_resto_v2/models/recipe.dart';
 
 class RecipeItemWidget extends StatelessWidget {
   final Recipe recipe;
-  const RecipeItemWidget({super.key, required this.recipe});
+  final Object recipeKey;
+  const RecipeItemWidget({
+    super.key,
+    required this.recipe,
+    required this.recipeKey,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(context, '/recipe', arguments: recipe);
+        Navigator.pushNamed(
+          context,
+          '/recipe',
+          arguments: {'recipe': recipe, 'heroTag': 'imageRecipe_$recipeKey'},
+        );
       },
       child: Card(
         margin: EdgeInsets.all(8),
@@ -18,10 +27,11 @@ class RecipeItemWidget extends StatelessWidget {
           side: const BorderSide(color: Colors.grey, width: 1),
         ),
         elevation: 5,
+
         child: Row(
           children: [
             Hero(
-              tag: "imageRecipe ${recipe.title}",
+              tag: 'imageRecipe_$recipeKey',
               child: Image.asset(
                 recipe.imageUrl,
                 fit: BoxFit.cover,
